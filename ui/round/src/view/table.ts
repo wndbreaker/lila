@@ -16,8 +16,13 @@ function renderPlayer(ctrl: RoundController, position: TopOrBottom) {
   const player = ctrl.playerAt(position);
   return player.ai
     ? h('div.user-link.online.ruser.ruser-' + position, [
-        h('icon.line'),
-        h('name', i18n.site.aiNameLevelAiLevel('Stockfish', player.ai)),
+        player.aiAvatar
+          ? h('img.computer-avatar', {
+              attrs: { src: player.aiAvatar, alt: '', width: 32, height: 32 },
+              style: { objectFit: 'cover', borderRadius: '50%', marginRight: '0.5em' },
+            })
+          : h('icon.line'),
+        h('name', player.aiName || i18n.site.aiNameLevelAiLevel('Stockfish', player.ai)),
       ])
     : userHtml(ctrl, player, position);
 }
