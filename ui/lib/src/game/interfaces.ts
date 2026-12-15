@@ -56,6 +56,8 @@ export interface Player {
   offeringRematch?: boolean;
   offeringDraw?: boolean;
   ai?: number;
+  aiName?: string;
+  aiAvatar?: string;
   onGame: boolean;
   lastDrawOfferAtPly?: Ply;
   isGone: number | boolean;

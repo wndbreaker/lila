@@ -11,3 +11,11 @@ include "version"
 user.password.bpass.secret = "9qEYN0ThHer1KWLNekA76Q=="
 
 # override additional values from base.conf here
+
+# Optional computer opponent profiles, one for each Stockfish level (1 through 8).
+# Names replace the complete label. Pictures must use a path on this site.
+# Restart lila after editing these settings.
+# round.computerProfiles {
+#   level1 { name = "Beginner Bot", avatar = "/assets/images/bots/beginner.png" }
+#   level2 { name = "Practice Bot", avatar = "/assets/images/bots/practice.png" }
+# }

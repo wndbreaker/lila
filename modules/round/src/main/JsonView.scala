@@ -19,6 +19,7 @@ import lila.pref.Pref
 import lila.round.RoundGame.*
 
 final class JsonView(
+    appConfig: play.api.Configuration,
     userJsonView: lila.user.JsonView,
     gameJsonView: lila.game.JsonView,
     getSocketStatus: Game => Fu[SocketStatus],
@@ -29,6 +30,18 @@ final class JsonView(
 )(using Executor):
 
   import lila.tree.ExportOptions
+
+  // Profiles affect presentation only; the engine still uses the original AI level.
+  private val computerProfiles: Map[Int, JsObject] = (1 to 8).map { level =>
+    val prefix = s"round.computerProfiles.level$level"
+    val name = appConfig.getOptional[String](s"$prefix.name").map(_.trim).filter(_.nonEmpty)
+    val avatar = appConfig.getOptional[String](s"$prefix.avatar").map(_.trim).filter: url =>
+      url.startsWith("/") && !url.startsWith("//")
+    level -> Json.obj().add("aiName" -> name).add("aiAvatar" -> avatar)
+  }.toMap
+
+  private def computerProfile(player: GamePlayer): JsObject =
+    player.aiLevel.flatMap(computerProfiles.get).getOrElse(Json.obj())
 
   private def checkCount(game: Game, color: Color) =
     (game.variant == chess.variant.ThreeCheck).option(game.history.checkCount(color))
@@ -42,6 +55,7 @@ final class JsonView(
     import withFlags.me
     Json
       .obj("color" -> p.color.name)
+      .deepMerge(computerProfile(p))
       .add("user" -> user.match
         case Some(WithPerf(user, perf)) =>
           val p = withFlags.rating.option(KeyedPerf(g.perfKey, perf))
@@ -147,6 +161,7 @@ final class JsonView(
         "color" -> p.color.name,
         "name" -> p.name
       )
+      .deepMerge(computerProfile(p))
       .add("user" -> user.match
         case Some(WithPerf(user, perf)) =>
           userJsonView.roundPlayer(user, withFlags.rating.option(KeyedPerf(g.perfKey, perf))).some
